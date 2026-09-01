@@ -1,0 +1,65 @@
+import { Routes, Route } from "react-router-dom";
+
+import Login from "./pages/auth/login";
+import Register from "./pages/auth/Register";
+
+import Home from "./pages/Home";
+import Communities from "./pages/Communities";
+import Chat from "./pages/Chat";
+import Profile from "./pages/Profile";
+
+import Layout from "./components/Layout";
+import PostDetails from "./pages/PostDetails";
+import CommunityDetails from "./pages/CommunityDetails";
+import CommunityMembers from "./pages/CommunityMembers";
+function App() {
+  return (
+    <Routes>
+
+      {/* Authentication */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+
+      {/* Main application */}
+      <Route element={<Layout />}>
+
+        <Route path="/" element={<Home />} />
+
+        <Route
+          path="/communities"
+          element={<Communities />}
+        />
+
+
+        <Route
+          path="/chat"
+          element={<Chat />}
+        />
+
+        <Route
+          path="/profile"
+          element={<Profile />}
+        />
+
+        <Route
+          path="/post/:postId"
+          element={<PostDetails />}
+        />
+
+        <Route
+          path="/communities/:communityId"
+          element={<CommunityDetails />}
+        />
+
+        <Route
+          path="/communities/:communityId/members"
+          element={<CommunityMembers />}
+        />
+
+      </Route>
+
+    </Routes>
+  );
+}
+
+export default App;

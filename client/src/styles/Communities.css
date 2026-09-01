@@ -1,0 +1,280 @@
+.communities-page {
+    min-height: calc(100vh - 70px);
+    background: #f7f7f7;
+    padding: 30px 20px 100px;
+}
+
+
+.communities-container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+
+/* HEADER */
+
+.communities-header {
+    margin-bottom: 25px;
+}
+
+
+.communities-header h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+
+.communities-header p {
+    margin-top: 8px;
+    color: #777;
+}
+
+
+/* SEARCH */
+
+.community-search {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    background: white;
+
+    border: 1px solid #ddd;
+
+    border-radius: 10px;
+
+    padding: 12px 15px;
+
+    margin-bottom: 35px;
+}
+
+
+.community-search span {
+    font-size: 22px;
+    color: #777;
+}
+
+
+.community-search input {
+    width: 100%;
+
+    border: none;
+
+    outline: none;
+
+    font-size: 15px;
+}
+
+
+/* SECTIONS */
+
+.community-section {
+    margin-bottom: 35px;
+}
+
+
+.section-heading {
+    margin-bottom: 15px;
+}
+
+
+.section-heading h2 {
+    font-size: 19px;
+    margin: 0;
+}
+
+
+/* GRID */
+
+.community-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+}
+
+
+/* CARD */
+
+.community-card {
+    background: white;
+
+    border: 1px solid #e5e5e5;
+
+    border-radius: 16px;
+
+    padding: 20px;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.community-card:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.07);
+}
+
+
+/* CARD TOP */
+
+.community-card-top {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 15px;
+}
+
+
+.community-avatar {
+    width: 55px;
+    height: 55px;
+
+    border-radius: 14px;
+
+    background: #f1f1f1;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    font-size: 28px;
+}
+
+
+.community-category {
+    font-size: 11px;
+
+    background: #f2f2f2;
+
+    color: #666;
+
+    padding: 5px 9px;
+
+    border-radius: 20px;
+}
+
+
+/* TEXT */
+
+.community-card h3 {
+    margin: 0;
+
+    font-size: 17px;
+}
+
+
+.community-username {
+    margin: 4px 0 10px;
+
+    font-size: 12px;
+
+    color: #888;
+}
+
+
+.community-description {
+    color: #666;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+    min-height: 58px;
+}
+
+
+/* BOTTOM */
+
+.community-card-bottom {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-top: 18px;
+}
+
+
+.community-members {
+    color: #777;
+
+    font-size: 12px;
+}
+
+
+.join-button,
+.joined-button {
+    border: none;
+
+    border-radius: 8px;
+
+    padding: 9px 16px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease;
+}
+
+
+.join-button {
+    background: #111;
+
+    color: white;
+}
+
+
+.joined-button {
+    background: #eee;
+
+    color: #333;
+}
+
+
+.join-button:active,
+.joined-button:active {
+    transform: scale(0.95);
+}
+
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+
+    .communities-page {
+        padding:
+            20px 14px 100px;
+    }
+
+
+    .communities-header h1 {
+        font-size: 26px;
+    }
+
+
+    .community-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .community-card {
+        padding: 17px;
+    }
+
+}

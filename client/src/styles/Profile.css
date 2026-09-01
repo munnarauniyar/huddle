@@ -1,0 +1,350 @@
+.profile-page {
+    min-height: calc(100vh - 70px);
+
+    background: #f7f7f7;
+
+    padding: 40px 20px;
+}
+
+
+.profile-container {
+    width: 100%;
+    max-width: 800px;
+
+    margin: 0 auto;
+}
+
+
+/* PROFILE HEADER */
+
+.profile-header {
+    background: white;
+
+    border: 1px solid #e7e7e7;
+
+    border-radius: 16px;
+
+    padding: 30px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 24px;
+}
+
+
+.profile-avatar {
+    width: 100px;
+    height: 100px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: #f0f0f0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    font-size: 50px;
+}
+
+
+.profile-info {
+    flex: 1;
+}
+
+
+.profile-info h1 {
+    margin: 0;
+
+    font-size: 24px;
+}
+
+
+.profile-username {
+    color: #777;
+
+    margin: 5px 0;
+}
+
+
+.profile-location {
+    font-size: 13px;
+
+    color: #666;
+
+    margin: 10px 0;
+}
+
+
+.profile-bio {
+    color: #444;
+
+    line-height: 1.5;
+
+    margin: 0;
+}
+
+
+.edit-profile-button {
+    padding: 10px 16px;
+
+    border: 1px solid #ddd;
+
+    border-radius: 8px;
+
+    background: white;
+
+    cursor: pointer;
+
+    font-weight: 600;
+}
+
+
+.edit-profile-button:hover {
+    background: #f5f5f5;
+}
+
+
+/* STATS */
+
+.profile-stats {
+    background: white;
+
+    border: 1px solid #e7e7e7;
+
+    border-radius: 14px;
+
+    margin-top: 16px;
+
+    display: flex;
+}
+
+
+.profile-stats div {
+    flex: 1;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    padding: 18px;
+
+    border-right: 1px solid #eee;
+}
+
+
+.profile-stats div:last-child {
+    border-right: none;
+}
+
+
+.profile-stats strong {
+    font-size: 20px;
+}
+
+
+.profile-stats span {
+    margin-top: 4px;
+
+    font-size: 12px;
+
+    color: #777;
+}
+
+
+/* AVATARS */
+
+.avatar-section {
+    background: white;
+
+    border: 1px solid #e7e7e7;
+
+    border-radius: 14px;
+
+    padding: 22px;
+
+    margin-top: 16px;
+}
+
+
+.avatar-section h2 {
+    font-size: 16px;
+
+    margin-bottom: 18px;
+}
+
+
+.avatar-list {
+    display: flex;
+
+    gap: 12px;
+
+    overflow-x: auto;
+}
+
+
+.avatar-option {
+    min-width: 70px;
+
+    padding: 10px;
+
+    border: 1px solid #eee;
+
+    background: white;
+
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 5px;
+}
+
+
+.avatar-option span {
+    font-size: 30px;
+}
+
+
+.avatar-option small {
+    font-size: 10px;
+
+    color: #777;
+}
+
+
+.avatar-option:hover {
+    background: #f5f5f5;
+}
+
+
+.avatar-option.selected {
+    border-color: #111;
+
+    background: #f2f2f2;
+}
+
+
+/* PROFILE TABS */
+
+.profile-content {
+    background: white;
+
+    border: 1px solid #e7e7e7;
+
+    border-radius: 14px;
+
+    margin-top: 16px;
+
+    overflow: hidden;
+}
+
+
+.profile-tabs {
+    display: flex;
+
+    border-bottom: 1px solid #eee;
+}
+
+
+.profile-tabs button {
+    flex: 1;
+
+    padding: 15px;
+
+    border: none;
+
+    background: transparent;
+
+    cursor: pointer;
+
+    color: #777;
+}
+
+
+.profile-tabs button.active {
+    color: #111;
+
+    font-weight: 600;
+
+    border-bottom: 2px solid #111;
+}
+
+
+.profile-empty {
+    text-align: center;
+
+    padding: 60px 20px;
+}
+
+
+.profile-empty h3 {
+    margin-bottom: 8px;
+}
+
+
+.profile-empty p {
+    color: #777;
+
+    font-size: 14px;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .profile-page {
+        padding: 20px 14px 90px;
+    }
+
+
+    .profile-header {
+        flex-direction: column;
+
+        text-align: center;
+
+        padding: 25px 18px;
+    }
+
+
+    .profile-info {
+        width: 100%;
+    }
+
+
+    .edit-profile-button {
+        width: 100%;
+    }
+
+
+    .profile-avatar {
+        width: 85px;
+        height: 85px;
+
+        font-size: 42px;
+    }
+
+
+    .profile-stats div {
+        padding: 14px 5px;
+    }
+
+
+    .profile-stats strong {
+        font-size: 18px;
+    }
+
+}

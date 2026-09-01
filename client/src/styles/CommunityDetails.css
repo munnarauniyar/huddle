@@ -1,0 +1,205 @@
+.community-details-page {
+    min-height: calc(100vh - 70px);
+    background: #f7f7f7;
+    padding: 30px 20px 100px;
+}
+
+.community-details-container {
+    max-width: 800px;
+    margin: auto;
+}
+
+.community-details-header {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 18px;
+    padding: 25px;
+
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.community-large-avatar {
+    width: 80px;
+    height: 80px;
+
+    flex-shrink: 0;
+
+    border-radius: 18px;
+    background: #f0f0f0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 40px;
+}
+
+.community-details-info {
+    flex: 1;
+}
+
+.community-details-info h1 {
+    margin: 6px 0 3px;
+    font-size: 24px;
+}
+
+.community-details-username {
+    margin: 0 0 10px;
+    color: #888;
+    font-size: 13px;
+}
+
+.community-details-description {
+    margin: 0 0 10px;
+    color: #555;
+    line-height: 1.5;
+}
+
+.community-details-members {
+    font-size: 13px;
+    color: #777;
+}
+
+.community-join-button,
+.community-leave-button {
+    border: none;
+    border-radius: 9px;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.community-join-button {
+    background: #111;
+    color: white;
+}
+
+.community-leave-button {
+    background: #eee;
+    color: #333;
+}
+
+.community-tabs {
+    margin-top: 16px;
+
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+
+    display: flex;
+}
+
+.community-tabs button {
+    flex: 1;
+    padding: 14px;
+
+    border: none;
+    background: transparent;
+
+    color: #777;
+    cursor: pointer;
+}
+
+.community-tabs button.active {
+    color: #111;
+    font-weight: 600;
+    border-bottom: 2px solid #111;
+}
+
+.community-create-post {
+    width: 100%;
+    margin-top: 16px;
+
+    padding: 14px;
+
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.community-posts {
+    margin-top: 16px;
+}
+
+.community-post-card {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+
+    padding: 20px;
+    margin-bottom: 12px;
+}
+
+.community-post-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.community-post-avatar {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 50%;
+    background: #eee;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: 600;
+}
+
+.community-post-header div:last-child {
+    display: flex;
+    flex-direction: column;
+}
+
+.community-post-header span {
+    color: #888;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.community-post-content {
+    margin: 18px 0;
+    line-height: 1.6;
+}
+
+.community-post-actions {
+    display: flex;
+    gap: 20px;
+}
+
+.community-post-actions button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #666;
+}
+
+@media (max-width: 650px) {
+
+    .community-details-page {
+        padding: 20px 14px 100px;
+    }
+
+    .community-details-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .community-details-info {
+        min-width: calc(100% - 100px);
+    }
+
+    .community-join-button,
+    .community-leave-button {
+        width: 100%;
+    }
+}

@@ -1,0 +1,248 @@
+.community-members-page {
+    min-height: calc(100vh - 70px);
+
+    background: #f7f7f7;
+
+    padding: 30px 20px 100px;
+}
+
+
+.community-members-container {
+    width: 100%;
+
+    max-width: 800px;
+
+    margin: 0 auto;
+}
+
+
+/* BACK */
+
+.members-back-button {
+    border: none;
+
+    background: transparent;
+
+    padding: 0;
+
+    margin-bottom: 20px;
+
+    cursor: pointer;
+
+    color: #666;
+
+    font-size: 14px;
+}
+
+
+/* HEADER */
+
+.members-header {
+    margin-bottom: 22px;
+}
+
+
+.members-header h1 {
+    margin: 0;
+
+    font-size: 26px;
+}
+
+
+.members-header p {
+    margin-top: 6px;
+
+    color: #777;
+
+    font-size: 14px;
+}
+
+
+/* SEARCH */
+
+.members-search {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    background: white;
+
+    border: 1px solid #ddd;
+
+    border-radius: 10px;
+
+    padding: 12px 15px;
+
+    margin-bottom: 20px;
+}
+
+
+.members-search span {
+    font-size: 21px;
+
+    color: #777;
+}
+
+
+.members-search input {
+    width: 100%;
+
+    border: none;
+
+    outline: none;
+
+    font-size: 15px;
+}
+
+
+/* MEMBER */
+
+.member-card {
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+    background: white;
+
+    border: 1px solid #e5e5e5;
+
+    border-radius: 13px;
+
+    padding: 14px 16px;
+
+    margin-bottom: 10px;
+}
+
+
+.member-avatar {
+    width: 48px;
+
+    height: 48px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: #f0f0f0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 25px;
+}
+
+
+.member-info {
+    flex: 1;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+
+.member-info strong {
+    font-size: 14px;
+}
+
+
+.member-info span {
+    color: #888;
+
+    font-size: 12px;
+}
+
+
+.member-admin {
+    background: #f1f1f1;
+
+    color: #555;
+
+    padding: 5px 8px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+
+    font-weight: 600;
+}
+
+
+.member-message-button {
+    border: 1px solid #ddd;
+
+    background: white;
+
+    border-radius: 8px;
+
+    padding: 7px 12px;
+
+    cursor: pointer;
+
+    font-size: 12px;
+
+    font-weight: 600;
+}
+
+
+.member-message-button:hover {
+    background: #f5f5f5;
+}
+
+
+/* EMPTY */
+
+.members-empty {
+    text-align: center;
+
+    padding: 50px 20px;
+
+    color: #777;
+}
+
+
+.members-empty h3 {
+    color: #333;
+
+    margin-bottom: 6px;
+}
+
+
+.members-empty p {
+    font-size: 14px;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+
+    .community-members-page {
+        padding: 20px 14px 100px;
+    }
+
+
+    .members-header h1 {
+        font-size: 23px;
+    }
+
+
+    .member-card {
+        padding: 12px;
+    }
+
+
+    .member-admin {
+        display: none;
+    }
+
+}
