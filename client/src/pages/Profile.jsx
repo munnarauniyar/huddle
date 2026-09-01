@@ -87,9 +87,10 @@ function Profile() {
                         <button
                             className="edit-profile-button"
                             onClick={() =>
-                                navigate(
-                                    `/messages/${user.username}`
-                                )
+                                    navigate(
+                                        `/chat/${user.username}`
+                                    )
+                                
                             }
                         >
                             Message

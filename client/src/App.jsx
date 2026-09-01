@@ -34,7 +34,7 @@ function App() {
 
 
         <Route
-          path="/chat"
+          path="/chat/:username"
           element={<Chat />}
         />
 
@@ -58,10 +58,10 @@ function App() {
           element={<CommunityMembers />}
         />
 
-        <Route>
+        <Route
           path="/chat"
           element={<Messages />}
-        </Route>
+        />
 
       </Route>
 

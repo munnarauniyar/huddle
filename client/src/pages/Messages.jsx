@@ -23,7 +23,7 @@ function Messages() {
             time: "1h",
         },
         {
-            username: "aayush",
+            username: "priyanka",
             lastMessage: "We need one more member.",
             time: "3h",
         },

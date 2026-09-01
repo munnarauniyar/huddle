@@ -37,10 +37,10 @@ const users = [
 
     {
         id: 4,
-        name: "Aayush",
-        username: "aayush",
-        avatar: "🚀",
-        location: "Kathmandu, Nepal",
+        name: "Priyanka",
+        username: "priyanka",
+        avatar: "👻",
+        location: "Jaipur, india",
         bio: "Building products and looking for interesting people.",
         posts: 17,
         replies: 29,
