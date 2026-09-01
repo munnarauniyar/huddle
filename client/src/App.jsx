@@ -12,6 +12,8 @@ import Layout from "./components/Layout";
 import PostDetails from "./pages/PostDetails";
 import CommunityDetails from "./pages/CommunityDetails";
 import CommunityMembers from "./pages/CommunityMembers";
+
+import Messages from "./pages/Messages";
 function App() {
   return (
     <Routes>
@@ -37,7 +39,7 @@ function App() {
         />
 
         <Route
-          path="/profile"
+          path="/profile/:username"
           element={<Profile />}
         />
 
@@ -55,6 +57,11 @@ function App() {
           path="/communities/:communityId/members"
           element={<CommunityMembers />}
         />
+
+        <Route>
+          path="/chat"
+          element={<Messages />}
+        </Route>
 
       </Route>
 

@@ -42,8 +42,9 @@ function BottomNav() {
                 <span>Chat</span>
             </NavLink>
 
+            
             <NavLink
-                to="/profile"
+                to="/profile/munna"
                 className={({ isActive }) =>
                     isActive ? "bottom-link active" : "bottom-link"
                 }

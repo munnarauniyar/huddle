@@ -54,7 +54,7 @@ function Navbar() {
                 </button>
 
                 <NavLink
-                    to="/profile"
+                    to="/profile/munna"
                     className="navbar-profile"
                 >
                     <User size={21} />
