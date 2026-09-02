@@ -1,0 +1,17 @@
+.main-content {
+    min-height: calc(100vh - 70px);
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+    .main-content {
+        min-height: calc(100vh - 60px);
+
+        /* Space for fixed bottom navigation */
+        padding-bottom: 68px;
+
+        box-sizing: border-box;
+    }
+}
