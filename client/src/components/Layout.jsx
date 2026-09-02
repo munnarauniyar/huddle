@@ -3,7 +3,7 @@ import { Outlet } from "react-router-dom";
 import Navbar from "./NavBar/Navbar";
 import BottomNav from "./BottomNav/bottomnav";
 
-import "../styles/Layout.css";
+import "./Layout.css";
 
 function Layout() {
     return (

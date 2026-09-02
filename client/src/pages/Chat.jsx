@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react"; 
 import { useNavigate, useParams } from "react-router-dom";
 
 import users from "../data/users";
@@ -6,6 +6,8 @@ import users from "../data/users";
 import "../styles/Chat.css";
 
 function Chat() {
+
+    const messagesEndRef = useRef(null);
 
     const { username } = useParams();
 
@@ -16,6 +18,11 @@ function Chat() {
     );
 
     const storageKey = `huddle-chat-${username}`;
+
+
+    // -------------------------
+    // MESSAGES
+    // -------------------------
 
     const [messages, setMessages] = useState(() => {
 
@@ -29,10 +36,28 @@ function Chat() {
         return [];
     });
 
+
     const [message, setMessage] = useState("");
 
 
+    // -------------------------
+    // AUTO SCROLL
+    // -------------------------
+
+    useLayoutEffect(() => {
+        const container = messagesEndRef.current?.parentElement;
+
+        if (container) {
+            container.scrollTop = container.scrollHeight;
+        }
+    }, [messages]);
+
+    // -------------------------
+    // USER NOT FOUND
+    // -------------------------
+
     if (!user) {
+
         return (
             <div className="chat-page">
 
@@ -40,14 +65,21 @@ function Chat() {
                     User not found
                 </h2>
 
-                <button onClick={() => navigate("/chat")}>
+                <button
+                    onClick={() => navigate("/chat")}
+                >
                     Back to messages
                 </button>
 
             </div>
         );
+
     }
 
+
+    // -------------------------
+    // SEND MESSAGE
+    // -------------------------
 
     function sendMessage(event) {
 
@@ -58,35 +90,51 @@ function Chat() {
         }
 
         const newMessage = {
+
             id: Date.now(),
+
             sender: "munna",
+
             text: message.trim(),
+
             time: new Date().toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit",
             }),
+
         };
+
 
         const updatedMessages = [
             ...messages,
             newMessage,
         ];
 
+
         setMessages(updatedMessages);
+
 
         localStorage.setItem(
             storageKey,
             JSON.stringify(updatedMessages)
         );
 
+
         setMessage("");
+
     }
 
 
+    // -------------------------
+    // UI
+    // -------------------------
+
     return (
+
         <div className="chat-page">
 
             <div className="chat-container">
+
 
                 {/* HEADER */}
 
@@ -154,6 +202,7 @@ function Chat() {
                                         ? "message-row own"
                                         : "message-row"
                                 }
+
                                 key={item.id}
                             >
 
@@ -174,6 +223,11 @@ function Chat() {
                         ))
 
                     )}
+
+
+                    {/* AUTO SCROLL TARGET */}
+
+                    <div ref={messagesEndRef} />
 
                 </main>
 
@@ -203,6 +257,7 @@ function Chat() {
             </div>
 
         </div>
+
     );
 }
 
