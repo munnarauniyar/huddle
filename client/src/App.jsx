@@ -1,5 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 
+import ProtectedRoute from "./components/ProtectedRoute";
+
 import Login from "./pages/auth/login";
 import Register from "./pages/auth/Register";
 
@@ -23,7 +25,8 @@ function App() {
       <Route path="/register" element={<Register />} />
 
       {/* Main application */}
-      <Route element={<Layout />}>
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
 
         <Route path="/" element={<Home />} />
 
@@ -63,6 +66,7 @@ function App() {
           element={<Messages />}
         />
 
+      </Route>
       </Route>
 
     </Routes>

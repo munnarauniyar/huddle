@@ -7,7 +7,7 @@ import huddleLogo from "../../assets/huddle-logo.png";
 import "./Navbar.css";
 
 function Navbar() {
-    const { profile } = useAuth();
+    const { profile, logout } = useAuth();
 
     return (
         <header className="navbar">
@@ -64,6 +64,13 @@ function Navbar() {
                 </NavLink>
 
             </div>
+
+            <button
+                className="navbar-logout"
+                onClick={logout}
+            >
+                Logout
+            </button>
 
         </header>
     );

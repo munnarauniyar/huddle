@@ -1,24 +1,51 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import avatars from "../data/avatars";
-import users from "../data/users";
+import { getProfile } from "../services/profileService";
+import { useAuth } from "../context/AuthContext";
 
 import "../styles/Profile.css";
 
 function Profile() {
 
     const { username } = useParams();
-
     const navigate = useNavigate();
 
-    const [selectedAvatar, setSelectedAvatar] = useState(null);
+    const { profile: currentUser } = useAuth();
 
-    const user = users.find(
-        (item) => item.username === username
-    );
+    const [profile, setProfile] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    if (!user) {
+    useEffect(() => {
+
+        async function loadProfile() {
+
+            setLoading(true);
+
+            const data = await getProfile(username);
+
+            setProfile(data);
+
+            setLoading(false);
+        }
+
+        loadProfile();
+
+    }, [username]);
+
+
+    if (loading) {
+        return (
+            <div className="profile-page">
+                <div className="profile-container">
+                    <p>Loading profile...</p>
+                </div>
+            </div>
+        );
+    }
+
+
+    if (!profile) {
         return (
             <div className="profile-page">
 
@@ -40,45 +67,47 @@ function Profile() {
         );
     }
 
-    const currentAvatar =
-        selectedAvatar || user.avatar;
+
+    const isOwnProfile =
+        currentUser?.username === profile.username;
+
 
     return (
         <div className="profile-page">
 
             <div className="profile-container">
 
+                {/* PROFILE HEADER */}
+
                 <section className="profile-header">
 
                     <div className="profile-avatar">
-                        {currentAvatar}
+                        {profile.avatar || "👤"}
                     </div>
 
 
                     <div className="profile-info">
 
                         <h1>
-                            {user.name}
+                            {profile.full_name}
                         </h1>
 
                         <p className="profile-username">
-                            @{user.username}
-                        </p>
-
-                        <p className="profile-location">
-                            📍 {user.location}
+                            @{profile.username}
                         </p>
 
                         <p className="profile-bio">
-                            {user.bio}
+                            {profile.bio || "No bio yet."}
                         </p>
 
                     </div>
 
 
-                    {user.username === "munna" ? (
+                    {isOwnProfile ? (
 
-                        <button className="edit-profile-button">
+                        <button
+                            className="edit-profile-button"
+                        >
                             Edit profile
                         </button>
 
@@ -87,10 +116,9 @@ function Profile() {
                         <button
                             className="edit-profile-button"
                             onClick={() =>
-                                    navigate(
-                                        `/chat/${user.username}`
-                                    )
-                                
+                                navigate(
+                                    `/chat/${profile.username}`
+                                )
                             }
                         >
                             Message
@@ -101,86 +129,29 @@ function Profile() {
                 </section>
 
 
+                {/* PROFILE STATS */}
+
                 <section className="profile-stats">
 
                     <div>
-                        <strong>
-                            {user.posts}
-                        </strong>
-
-                        <span>
-                            Posts
-                        </span>
+                        <strong>0</strong>
+                        <span>Posts</span>
                     </div>
 
-
                     <div>
-                        <strong>
-                            {user.replies}
-                        </strong>
-
-                        <span>
-                            Replies
-                        </span>
+                        <strong>0</strong>
+                        <span>Replies</span>
                     </div>
 
-
                     <div>
-                        <strong>
-                            {user.communities}
-                        </strong>
-
-                        <span>
-                            Communities
-                        </span>
+                        <strong>0</strong>
+                        <span>Communities</span>
                     </div>
 
                 </section>
 
 
-                {user.username === "munna" && (
-
-                    <section className="avatar-section">
-
-                        <h2>
-                            Choose your avatar
-                        </h2>
-
-                        <div className="avatar-list">
-
-                            {avatars.map((avatar) => (
-
-                                <button
-                                    key={avatar.id}
-                                    className={`avatar-option ${currentAvatar === avatar.emoji
-                                            ? "selected"
-                                            : ""
-                                        }`}
-                                    onClick={() =>
-                                        setSelectedAvatar(
-                                            avatar.emoji
-                                        )
-                                    }
-                                >
-
-                                    <span>
-                                        {avatar.emoji}
-                                    </span>
-
-                                    <small>
-                                        {avatar.name}
-                                    </small>
-
-                                </button>
-
-                            ))}
-
-                        </div>
-
-                    </section>
-
-                )}
-
+                {/* PROFILE CONTENT */}
 
                 <section className="profile-content">
 
@@ -204,7 +175,7 @@ function Profile() {
                     <div className="profile-empty">
 
                         <h3>
-                            {user.name}'s posts
+                            {profile.full_name}'s posts
                         </h3>
 
                         <p>
