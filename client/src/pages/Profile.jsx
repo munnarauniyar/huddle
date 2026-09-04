@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { getProfile } from "../services/profileService";
 import { useAuth } from "../context/AuthContext";
+import { supabase } from "../lib/supabase";
 
 import "../styles/Profile.css";
 
@@ -72,6 +73,101 @@ function Profile() {
         currentUser?.username === profile.username;
 
 
+    async function handleAvatarUpload(event) {
+
+        const file = event.target.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        // Basic validation
+        if (!file.type.startsWith("image/")) {
+            alert("Please select an image.");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Image must be smaller than 5MB.");
+            return;
+        }
+
+        if (!currentUser) {
+            return;
+        }
+
+        const fileExt = file.name.split(".").pop();
+
+        const fileName =
+            `${currentUser.id}.${fileExt}`;
+
+        const filePath =
+            `${currentUser.id}/${fileName}`;
+
+
+        // Upload image
+        const { error: uploadError } =
+            await supabase.storage
+                .from("avatars")
+                .upload(filePath, file, {
+                    upsert: true,
+                });
+
+
+        if (uploadError) {
+
+            console.error(
+                "Avatar upload error:",
+                uploadError
+            );
+
+            alert("Failed to upload avatar.");
+            return;
+        }
+
+
+        // Get public URL
+        const { data } =
+            supabase.storage
+                .from("avatars")
+                .getPublicUrl(filePath);
+
+
+        const avatarUrl = data.publicUrl;
+
+
+        // Save URL in profile
+        const { error: updateError } =
+            await supabase
+                .from("profiles")
+                .update({
+                    avatar: avatarUrl,
+                })
+                .eq("id", currentUser.id);
+
+
+        if (updateError) {
+
+            console.error(
+                "Profile update error:",
+                updateError
+            );
+
+            alert("Avatar uploaded but profile update failed.");
+            return;
+        }
+
+
+        // Update local UI
+        setProfile({
+            ...profile,
+            avatar: avatarUrl,
+        });
+
+        alert("Profile picture updated!");
+    }
+
+
     return (
         <div className="profile-page">
 
@@ -81,9 +177,30 @@ function Profile() {
 
                 <section className="profile-header">
 
-                    <div className="profile-avatar">
-                        {profile.avatar || "👤"}
-                    </div>
+                    <label className="profile-avatar-upload">
+
+                        <div className="profile-avatar">
+
+                            {profile.avatar ? (
+                                <img
+                                    src={profile.avatar}
+                                    alt={profile.full_name}
+                                />
+                            ) : (
+                                "👤"
+                            )}
+
+                        </div>
+
+                        {isOwnProfile && (
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleAvatarUpload}
+                            />
+                        )}
+
+                    </label>
 
 
                     <div className="profile-info">
