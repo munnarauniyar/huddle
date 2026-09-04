@@ -6,9 +6,14 @@ import {
     User
 } from "lucide-react";
 
+import { useAuth } from "../../context/AuthContext";
+
 import "./BottomNav.css";
 
 function BottomNav() {
+
+    const { profile } = useAuth();
+
     return (
         <nav className="bottom-nav">
 
@@ -44,7 +49,7 @@ function BottomNav() {
 
             
             <NavLink
-                to="/profile/munna"
+                to={profile ? `/profile/${profile.username}` : "/login"}
                 className={({ isActive }) =>
                     isActive ? "bottom-link active" : "bottom-link"
                 }

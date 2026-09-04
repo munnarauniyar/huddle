@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
-import "./Auth.css";
 
+import "./Auth.css";
 
 function Login() {
 
     const navigate = useNavigate();
-    
+
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
     async function handleSubmit(event) {
+
         event.preventDefault();
 
         if (email.trim() === "" || password.trim() === "") {
@@ -19,10 +20,11 @@ function Login() {
             return;
         }
 
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email: email.trim(),
-            password: password,
-        });
+        const { data, error } =
+            await supabase.auth.signInWithPassword({
+                email: email.trim(),
+                password: password,
+            });
 
         if (error) {
             console.error("Login error:", error);
@@ -37,7 +39,9 @@ function Login() {
 
     return (
         <div className="auth-page">
+
             <div className="auth-card">
+
                 <img
                     src="/src/assets/huddle-logo.png"
                     alt="Huddle"
@@ -85,10 +89,13 @@ function Login() {
 
                 <p className="auth-switch">
                     Don't have an account?
-                    <Link to="/register">Create account</Link>
+                    <Link to="/register">
+                        Create account
+                    </Link>
                 </p>
 
             </div>
+
         </div>
     );
 }

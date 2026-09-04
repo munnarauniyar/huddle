@@ -1,11 +1,14 @@
 import { NavLink } from "react-router-dom";
 import { Search, User } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 import huddleLogo from "../../assets/huddle-logo.png";
 
 import "./Navbar.css";
 
 function Navbar() {
+    const { profile } = useAuth();
+
     return (
         <header className="navbar">
 
@@ -54,7 +57,7 @@ function Navbar() {
                 </button>
 
                 <NavLink
-                    to="/profile/munna"
+                    to={profile ? `/profile/${profile.username}` : "/login"}
                     className="navbar-profile"
                 >
                     <User size={21} />
