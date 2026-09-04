@@ -1,18 +1,38 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../../lib/supabase";
 import "./Auth.css";
 
+
 function Login() {
+
+    const navigate = useNavigate();
+    
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
-        console.log({
-            email,
-            password,
+        if (email.trim() === "" || password.trim() === "") {
+            alert("Please enter your email and password.");
+            return;
+        }
+
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email: email.trim(),
+            password: password,
         });
+
+        if (error) {
+            console.error("Login error:", error);
+            alert(error.message);
+            return;
+        }
+
+        console.log("Login successful:", data);
+
+        navigate("/");
     }
 
     return (

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import PostCard from "../components/Feed/PostCard";
 import CreatePost from "../components/Feed/CreatePost";
+import { useAuth } from "../context/AuthContext";
 
 import "../components/Feed/Feed.css";
 
@@ -10,6 +11,11 @@ import "../components/Feed/Feed.css";
 function Home() {
 
     const [showComposer, setShowComposer] = useState(false);
+
+    const { user, profile, loading } = useAuth();
+
+    console.log("AUTH USER:", user);
+    console.log("PROFILE:", profile);
 
     const [posts, setPosts] = useState([
         {

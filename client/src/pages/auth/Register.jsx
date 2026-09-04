@@ -50,11 +50,19 @@ function Register() {
         }
 
         // Create authentication account
-        const { data, error } =
-            await supabase.auth.signUp({
-                email: email.trim(),
-                password: password,
-            });
+       const { data, error } =
+    await supabase.auth.signUp({
+        email: email.trim(),
+        password: password,
+
+        options: {
+            data: {
+                username: cleanUsername,
+                full_name: name.trim(),
+            },
+        },
+    });
+
 
         if (error) {
             console.error(error);
@@ -68,28 +76,7 @@ function Register() {
             alert("Account could not be created.");
             return;
         }
-
-        // Create profile
-        const { error: profileError } =
-            await supabase
-                .from("profiles")
-                .insert({
-                    id: user.id,
-                    username: cleanUsername,
-                    full_name: name.trim(),
-                });
-
-        if (profileError) {
-            console.error(profileError);
-            alert("Account created, but profile setup failed.");
-            return;
-        }
-
-        alert("Account created successfully!");
-
-        navigate("/login");
     }
-
     
     return (
         <div className="auth-page">
