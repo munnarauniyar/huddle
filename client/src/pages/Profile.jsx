@@ -75,6 +75,16 @@ function Profile() {
 
     async function handleAvatarUpload(event) {
 
+
+        const {
+            data: { user: authUser },
+            error: authError
+        } = await supabase.auth.getUser();
+
+        console.log("AUTH USER:", authUser);
+        console.log("AUTH ERROR:", authError);
+
+
         const file = event.target.files[0];
 
         if (!file) {
