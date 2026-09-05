@@ -84,7 +84,6 @@ function Profile() {
         console.log("AUTH USER:", authUser);
         console.log("AUTH ERROR:", authError);
 
-
         const file = event.target.files[0];
 
         if (!file) {
@@ -119,9 +118,7 @@ function Profile() {
         const { error: uploadError } =
             await supabase.storage
                 .from("avatars")
-                .upload(filePath, file, {
-                    upsert: true,
-                });
+                .upload(filePath, file);
 
 
         if (uploadError) {
