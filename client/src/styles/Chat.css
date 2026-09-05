@@ -53,23 +53,44 @@
 
 
 .chat-user-avatar {
-    width: 40px;
-
-    height: 40px;
-
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
     border-radius: 50%;
-
-    background: #f0f0f0;
-
+    overflow: hidden;
     display: flex;
-
     align-items: center;
-
     justify-content: center;
-
-    font-size: 21px;
+    background: #eee;
 }
 
+.chat-user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+
+.chat-empty-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    background: #eee;
+    font-size: 35px;
+}
+
+.chat-empty-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
 
 .chat-user-info {
     display: flex;

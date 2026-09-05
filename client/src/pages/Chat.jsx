@@ -182,7 +182,6 @@ function Chat() {
                     }
                 }
 
-
                 // -------------------------
                 // CREATE CONVERSATION
                 // -------------------------
@@ -190,15 +189,14 @@ function Chat() {
                 if (!existingConversation) {
 
                     const {
-                        data: newConversation,
+                        data: newConversationId,
                         error: createConversationError
-                    } = await supabase
-                        .from("conversations")
-                        .insert({
-                            type: "direct",
-                        })
-                        .select()
-                        .single();
+                    } = await supabase.rpc(
+                        "create_direct_conversation",
+                        {
+                            target_user_id: targetUser.id
+                        }
+                    );
 
 
                     if (createConversationError) {
@@ -206,43 +204,11 @@ function Chat() {
                     }
 
 
-                    const {
-                        error: addMembersError
-                    } = await supabase
-                        .from("conversation_members")
-                        .insert([
-                            {
-                                conversation_id:
-                                    newConversation.id,
-
-                                user_id:
-                                    authUser.id,
-                            },
-
-                            {
-                                conversation_id:
-                                    newConversation.id,
-
-                                user_id:
-                                    targetUser.id,
-                            },
-                        ]);
-
-
-                    if (addMembersError) {
-                        throw addMembersError;
-                    }
-
-
-                    existingConversation =
-                        newConversation;
+                    existingConversation = {
+                        id: newConversationId,
+                        type: "direct",
+                    };
                 }
-
-
-                setConversation(
-                    existingConversation
-                );
-
 
                 // -------------------------
                 // LOAD MESSAGES
@@ -285,13 +251,16 @@ function Chat() {
 
             } catch (error) {
 
-                console.error(
-                    "Chat loading error:",
-                    error
-                );
+                console.error("========== CHAT LOAD ERROR ==========");
+                console.error("Message:", error?.message);
+                console.error("Code:", error?.code);
+                console.error("Details:", error?.details);
+                console.error("Hint:", error?.hint);
+                console.error("Full error:", error);
+                console.error("====================================");
 
                 setError(
-                    "Unable to load this conversation."
+                    error?.message || "Unable to load this conversation."
                 );
 
             } finally {
@@ -502,20 +471,14 @@ function Chat() {
 
 
                     <div className="chat-user-avatar">
-
                         {user.avatar ? (
-
                             <img
                                 src={user.avatar}
                                 alt={user.full_name}
                             />
-
                         ) : (
-
                             "👤"
-
                         )}
-
                     </div>
 
 
@@ -543,20 +506,14 @@ function Chat() {
                         <div className="chat-empty">
 
                             <div className="chat-empty-avatar">
-
                                 {user.avatar ? (
-
                                     <img
                                         src={user.avatar}
                                         alt={user.full_name}
                                     />
-
                                 ) : (
-
                                     "👤"
-
                                 )}
-
                             </div>
 
                             <h3>
