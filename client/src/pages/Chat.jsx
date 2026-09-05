@@ -1,7 +1,7 @@
-import { useState, useRef, useLayoutEffect } from "react"; 
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import users from "../data/users";
+import { supabase } from "../lib/supabase";
 
 import "../styles/Chat.css";
 
@@ -10,34 +10,302 @@ function Chat() {
     const messagesEndRef = useRef(null);
 
     const { username } = useParams();
-
     const navigate = useNavigate();
 
-    const user = users.find(
-        (item) => item.username === username
-    );
-
-    const storageKey = `huddle-chat-${username}`;
-
-
-    // -------------------------
-    // MESSAGES
-    // -------------------------
-
-    const [messages, setMessages] = useState(() => {
-
-        const savedMessages =
-            localStorage.getItem(storageKey);
-
-        if (savedMessages) {
-            return JSON.parse(savedMessages);
-        }
-
-        return [];
-    });
-
+    const [currentUser, setCurrentUser] = useState(null);
+    const [user, setUser] = useState(null);
+    const [conversation, setConversation] = useState(null);
+    const [messages, setMessages] = useState([]);
 
     const [message, setMessage] = useState("");
+
+    const [loading, setLoading] = useState(true);
+    const [sending, setSending] = useState(false);
+    const [error, setError] = useState("");
+
+
+    // -------------------------
+    // LOAD CHAT
+    // -------------------------
+
+    useEffect(() => {
+
+        async function loadChat() {
+
+            try {
+
+                setLoading(true);
+                setError("");
+
+
+                // -------------------------
+                // GET AUTH USER
+                // -------------------------
+
+                const {
+                    data: { user: authUser },
+                    error: authError
+                } = await supabase.auth.getUser();
+
+
+                if (authError) {
+                    throw authError;
+                }
+
+                if (!authUser) {
+                    navigate("/login");
+                    return;
+                }
+
+
+                setCurrentUser(authUser);
+
+
+                // -------------------------
+                // GET TARGET PROFILE
+                // -------------------------
+
+                const {
+                    data: targetUser,
+                    error: profileError
+                } = await supabase
+                    .from("profiles")
+                    .select(
+                        "id, username, full_name, avatar"
+                    )
+                    .eq("username", username)
+                    .single();
+
+
+                if (profileError) {
+                    throw profileError;
+                }
+
+
+                setUser(targetUser);
+
+
+                // -------------------------
+                // DON'T CHAT WITH YOURSELF
+                // -------------------------
+
+                if (targetUser.id === authUser.id) {
+
+                    setError(
+                        "You cannot start a conversation with yourself."
+                    );
+
+                    return;
+                }
+
+
+                // -------------------------
+                // FIND EXISTING CONVERSATION
+                // -------------------------
+
+                const {
+                    data: myMemberships,
+                    error: membershipError
+                } = await supabase
+                    .from("conversation_members")
+                    .select("conversation_id")
+                    .eq("user_id", authUser.id);
+
+
+                if (membershipError) {
+                    throw membershipError;
+                }
+
+
+                let existingConversation = null;
+
+
+                if (
+                    myMemberships &&
+                    myMemberships.length > 0
+                ) {
+
+                    const conversationIds =
+                        myMemberships.map(
+                            (item) =>
+                                item.conversation_id
+                        );
+
+
+                    const {
+                        data: targetMemberships,
+                        error: targetMembershipError
+                    } = await supabase
+                        .from("conversation_members")
+                        .select("conversation_id")
+                        .eq("user_id", targetUser.id)
+                        .in(
+                            "conversation_id",
+                            conversationIds
+                        );
+
+
+                    if (targetMembershipError) {
+                        throw targetMembershipError;
+                    }
+
+
+                    if (
+                        targetMemberships &&
+                        targetMemberships.length > 0
+                    ) {
+
+                        const sharedConversationId =
+                            targetMemberships[0]
+                                .conversation_id;
+
+
+                        const {
+                            data: existing,
+                            error: conversationError
+                        } = await supabase
+                            .from("conversations")
+                            .select("*")
+                            .eq(
+                                "id",
+                                sharedConversationId
+                            )
+                            .single();
+
+
+                        if (conversationError) {
+                            throw conversationError;
+                        }
+
+
+                        existingConversation = existing;
+                    }
+                }
+
+
+                // -------------------------
+                // CREATE CONVERSATION
+                // -------------------------
+
+                if (!existingConversation) {
+
+                    const {
+                        data: newConversation,
+                        error: createConversationError
+                    } = await supabase
+                        .from("conversations")
+                        .insert({
+                            type: "direct",
+                        })
+                        .select()
+                        .single();
+
+
+                    if (createConversationError) {
+                        throw createConversationError;
+                    }
+
+
+                    const {
+                        error: addMembersError
+                    } = await supabase
+                        .from("conversation_members")
+                        .insert([
+                            {
+                                conversation_id:
+                                    newConversation.id,
+
+                                user_id:
+                                    authUser.id,
+                            },
+
+                            {
+                                conversation_id:
+                                    newConversation.id,
+
+                                user_id:
+                                    targetUser.id,
+                            },
+                        ]);
+
+
+                    if (addMembersError) {
+                        throw addMembersError;
+                    }
+
+
+                    existingConversation =
+                        newConversation;
+                }
+
+
+                setConversation(
+                    existingConversation
+                );
+
+
+                // -------------------------
+                // LOAD MESSAGES
+                // -------------------------
+
+                const {
+                    data: existingMessages,
+                    error: messagesError
+                } = await supabase
+                    .from("messages")
+                    .select(`
+                        id,
+                        conversation_id,
+                        sender_id,
+                        ciphertext,
+                        nonce,
+                        encryption_version,
+                        created_at
+                    `)
+                    .eq(
+                        "conversation_id",
+                        existingConversation.id
+                    )
+                    .order(
+                        "created_at",
+                        {
+                            ascending: true
+                        }
+                    );
+
+
+                if (messagesError) {
+                    throw messagesError;
+                }
+
+
+                setMessages(
+                    existingMessages || []
+                );
+
+            } catch (error) {
+
+                console.error(
+                    "Chat loading error:",
+                    error
+                );
+
+                setError(
+                    "Unable to load this conversation."
+                );
+
+            } finally {
+
+                setLoading(false);
+
+            }
+
+        }
+
+
+        loadChat();
+
+    }, [username, navigate]);
 
 
     // -------------------------
@@ -45,82 +313,165 @@ function Chat() {
     // -------------------------
 
     useLayoutEffect(() => {
-        const container = messagesEndRef.current?.parentElement;
+
+        const container =
+            messagesEndRef.current?.parentElement;
 
         if (container) {
-            container.scrollTop = container.scrollHeight;
+
+            container.scrollTop =
+                container.scrollHeight;
+
         }
+
     }, [messages]);
-
-    // -------------------------
-    // USER NOT FOUND
-    // -------------------------
-
-    if (!user) {
-
-        return (
-            <div className="chat-page">
-
-                <h2>
-                    User not found
-                </h2>
-
-                <button
-                    onClick={() => navigate("/chat")}
-                >
-                    Back to messages
-                </button>
-
-            </div>
-        );
-
-    }
 
 
     // -------------------------
     // SEND MESSAGE
     // -------------------------
 
-    function sendMessage(event) {
+    async function sendMessage(event) {
 
         event.preventDefault();
 
-        if (message.trim() === "") {
+        if (
+            message.trim() === "" ||
+            !conversation ||
+            !currentUser ||
+            sending
+        ) {
             return;
         }
 
-        const newMessage = {
 
-            id: Date.now(),
+        const text = message.trim();
 
-            sender: "munna",
-
-            text: message.trim(),
-
-            time: new Date().toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-            }),
-
-        };
+        setSending(true);
 
 
-        const updatedMessages = [
-            ...messages,
-            newMessage,
-        ];
+        try {
+
+            const {
+                data: newMessage,
+                error
+            } = await supabase
+                .from("messages")
+                .insert({
+                    conversation_id:
+                        conversation.id,
+
+                    sender_id:
+                        currentUser.id,
+
+                    ciphertext:
+                        text,
+
+                    nonce:
+                        "",
+
+                    encryption_version:
+                        1,
+                })
+                .select()
+                .single();
 
 
-        setMessages(updatedMessages);
+            if (error) {
+                throw error;
+            }
 
 
-        localStorage.setItem(
-            storageKey,
-            JSON.stringify(updatedMessages)
+            setMessages((previous) => [
+                ...previous,
+                newMessage,
+            ]);
+
+
+            setMessage("");
+
+
+        } catch (error) {
+
+            console.error("========== CHAT ERROR ==========");
+            console.error("Message:", error.message);
+            console.error("Code:", error.code);
+            console.error("Details:", error.details);
+            console.error("Hint:", error.hint);
+            console.error("Full error:", error);
+            console.error("================================");
+
+            setError(
+                error.message || "Unable to load this conversation."
+            );
+
+        }
+
+    }
+
+
+    // -------------------------
+    // LOADING
+    // -------------------------
+
+    if (loading) {
+
+        return (
+
+            <div className="chat-page">
+
+                <div className="chat-container">
+
+                    <div className="chat-empty">
+
+                        <h3>
+                            Loading conversation...
+                        </h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         );
 
+    }
 
-        setMessage("");
+
+    // -------------------------
+    // ERROR
+    // -------------------------
+
+    if (error || !user) {
+
+        return (
+
+            <div className="chat-page">
+
+                <div className="chat-container">
+
+                    <div className="chat-empty">
+
+                        <h3>
+                            {error || "User not found"}
+                        </h3>
+
+                        <button
+                            onClick={() =>
+                                navigate("/chat")
+                            }
+                        >
+                            Back to messages
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        );
 
     }
 
@@ -151,14 +502,27 @@ function Chat() {
 
 
                     <div className="chat-user-avatar">
-                        {user.avatar}
+
+                        {user.avatar ? (
+
+                            <img
+                                src={user.avatar}
+                                alt={user.full_name}
+                            />
+
+                        ) : (
+
+                            "👤"
+
+                        )}
+
                     </div>
 
 
                     <div className="chat-user-info">
 
                         <strong>
-                            {user.name}
+                            {user.full_name}
                         </strong>
 
                         <span>
@@ -178,8 +542,21 @@ function Chat() {
 
                         <div className="chat-empty">
 
-                            <div>
-                                {user.avatar}
+                            <div className="chat-empty-avatar">
+
+                                {user.avatar ? (
+
+                                    <img
+                                        src={user.avatar}
+                                        alt={user.full_name}
+                                    />
+
+                                ) : (
+
+                                    "👤"
+
+                                )}
+
                             </div>
 
                             <h3>
@@ -198,7 +575,8 @@ function Chat() {
 
                             <div
                                 className={
-                                    item.sender === "munna"
+                                    item.sender_id ===
+                                        currentUser.id
                                         ? "message-row own"
                                         : "message-row"
                                 }
@@ -209,11 +587,21 @@ function Chat() {
                                 <div className="chat-bubble">
 
                                     <p>
-                                        {item.text}
+                                        {item.ciphertext}
                                     </p>
 
                                     <small>
-                                        {item.time}
+
+                                        {new Date(
+                                            item.created_at
+                                        ).toLocaleTimeString(
+                                            [],
+                                            {
+                                                hour: "2-digit",
+                                                minute: "2-digit",
+                                            }
+                                        )}
+
                                     </small>
 
                                 </div>
@@ -225,9 +613,9 @@ function Chat() {
                     )}
 
 
-                    {/* AUTO SCROLL TARGET */}
-
-                    <div ref={messagesEndRef} />
+                    <div
+                        ref={messagesEndRef}
+                    />
 
                 </main>
 
@@ -243,13 +631,19 @@ function Chat() {
                         type="text"
                         placeholder={`Message @${user.username}`}
                         value={message}
+                        disabled={sending}
                         onChange={(event) =>
-                            setMessage(event.target.value)
+                            setMessage(
+                                event.target.value
+                            )
                         }
                     />
 
-                    <button type="submit">
-                        ➤
+                    <button
+                        type="submit"
+                        disabled={sending}
+                    >
+                        {sending ? "..." : "➤"}
                     </button>
 
                 </form>
@@ -259,6 +653,7 @@ function Chat() {
         </div>
 
     );
+
 }
 
 export default Chat;

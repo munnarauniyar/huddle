@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import users from "../data/users";
+import { supabase } from "../lib/supabase";
 
 import "../styles/Messages.css";
 
@@ -10,32 +10,71 @@ function Messages() {
     const navigate = useNavigate();
 
     const [search, setSearch] = useState("");
+    const [users, setUsers] = useState([]);
+    const [loading, setLoading] = useState(false);
 
-    const [conversations] = useState([
-        {
-            username: "riya",
-            lastMessage: "Are you going to the meetup?",
-            time: "2m",
-        },
-        {
-            username: "sujal",
-            lastMessage: "Bro check this out 😂",
-            time: "1h",
-        },
-        {
-            username: "priyanka",
-            lastMessage: "We need one more member.",
-            time: "3h",
-        },
-    ]);
 
-    const filteredUsers = users.filter((user) =>
-        `${user.name} ${user.username}`
-            .toLowerCase()
-            .includes(search.toLowerCase())
-    );
+    // -------------------------
+    // SEARCH USERS
+    // -------------------------
+
+    useEffect(() => {
+
+        async function searchUsers() {
+
+            if (search.trim() === "") {
+                setUsers([]);
+                return;
+            }
+
+            setLoading(true);
+
+            const { data, error } = await supabase
+                .from("profiles")
+                .select("id, username, full_name, avatar")
+                .or(
+                    `username.ilike.%${search}%,full_name.ilike.%${search}%`
+                )
+                .limit(20);
+
+
+            if (error) {
+
+                console.error(
+                    "User search error:",
+                    error
+                );
+
+                setUsers([]);
+
+            } else {
+
+                setUsers(data || []);
+
+            }
+
+            setLoading(false);
+        }
+
+
+        searchUsers();
+
+    }, [search]);
+
+
+    // -------------------------
+    // OPEN CHAT
+    // -------------------------
+
+    function openChat(username) {
+
+        navigate(`/chat/${username}`);
+
+    }
+
 
     return (
+
         <div className="messages-page">
 
             <div className="messages-container">
@@ -43,11 +82,15 @@ function Messages() {
                 <section className="messages-header">
 
                     <div>
-                        <h1>Messages</h1>
+
+                        <h1>
+                            Messages
+                        </h1>
 
                         <p>
                             Talk directly with people on Huddle.
                         </p>
+
                     </div>
 
                 </section>
@@ -81,26 +124,44 @@ function Messages() {
                             People
                         </h3>
 
-                        {filteredUsers.map((user) => (
+
+                        {loading && (
+
+                            <p className="no-users">
+                                Searching...
+                            </p>
+
+                        )}
+
+
+                        {!loading && users.map((user) => (
 
                             <button
                                 className="message-user-result"
                                 key={user.id}
                                 onClick={() =>
-                                    navigate(
-                                        `/chat/${user.username}`
-                                    )
+                                    openChat(user.username)
                                 }
                             >
 
                                 <div className="message-avatar">
-                                    {user.avatar}
+                                    {user.avatar ? (
+                                        <img
+                                            src={user.avatar}
+                                            alt={user.full_name}
+                                        />
+                                    ) : (
+                                        <div className="default-avatar">
+                                            👤
+                                        </div>
+                                    )}
                                 </div>
+
 
                                 <div>
 
                                     <strong>
-                                        {user.name}
+                                        {user.full_name}
                                     </strong>
 
                                     <span>
@@ -113,13 +174,15 @@ function Messages() {
 
                         ))}
 
-                        {filteredUsers.length === 0 && (
 
-                            <p className="no-users">
-                                No user found.
-                            </p>
+                        {!loading &&
+                            users.length === 0 && (
 
-                        )}
+                                <p className="no-users">
+                                    No user found.
+                                </p>
+
+                            )}
 
                     </section>
 
@@ -136,59 +199,27 @@ function Messages() {
                             Conversations
                         </h2>
 
-                        {conversations.map((conversation) => {
+                        <div className="profile-empty">
 
-                            const user = users.find(
-                                (item) =>
-                                    item.username ===
-                                    conversation.username
-                            );
+                            <h3>
+                                No conversations yet
+                            </h3>
 
-                            if (!user) return null;
+                            <p>
+                                Search for someone above to start
+                                a conversation.
+                            </p>
 
-                            return (
-                                <button
-                                    className="conversation-item"
-                                    key={conversation.username}
-                                    onClick={() =>
-                                        navigate(
-                                            `/chat/${user.username}`
-                                        )
-                                    }
-                                >
-
-                                    <div className="message-avatar">
-                                        {user.avatar}
-                                    </div>
-
-
-                                    <div className="conversation-info">
-
-                                        <strong>
-                                            {user.name}
-                                        </strong>
-
-                                        <span>
-                                            {conversation.lastMessage}
-                                        </span>
-
-                                    </div>
-
-
-                                    <small>
-                                        {conversation.time}
-                                    </small>
-
-                                </button>
-                            );
-                        })}
+                        </div>
 
                     </section>
+
                 )}
 
             </div>
 
         </div>
+
     );
 }
 
