@@ -182,6 +182,7 @@ function Chat() {
                     }
                 }
 
+                
                 // -------------------------
                 // CREATE CONVERSATION
                 // -------------------------
@@ -209,6 +210,15 @@ function Chat() {
                         type: "direct",
                     };
                 }
+
+                // -------------------------
+                // SAVE CONVERSATION TO STATE
+                // -------------------------
+
+                setConversation(existingConversation);
+                console.log("CONVERSATION:", conversation);
+                console.log("CURRENT USER:", currentUser);
+                console.log("MESSAGE:", message);
 
                 // -------------------------
                 // LOAD MESSAGES
@@ -327,20 +337,15 @@ function Chat() {
             } = await supabase
                 .from("messages")
                 .insert({
-                    conversation_id:
-                        conversation.id,
+                    conversation_id: conversation.id,
 
-                    sender_id:
-                        currentUser.id,
+                    sender_id: currentUser.id,
 
-                    ciphertext:
-                        text,
+                    ciphertext: text,
 
-                    nonce:
-                        "",
+                    nonce: "",
 
-                    encryption_version:
-                        1,
+                    encryption_version: 1,
                 })
                 .select()
                 .single();
@@ -371,8 +376,12 @@ function Chat() {
             console.error("================================");
 
             setError(
-                error.message || "Unable to load this conversation."
+                error.message || "Unable to send message."
             );
+
+        } finally {
+
+            setSending(false);
 
         }
 
