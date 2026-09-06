@@ -13,8 +13,9 @@ function Chat() {
     const navigate = useNavigate();
 
     const [currentUser, setCurrentUser] = useState(null);
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState(null); 
     const [conversation, setConversation] = useState(null);
+    const [conversationId, setConversationId] = useState(null);
     const [messages, setMessages] = useState([]);
 
     const [message, setMessage] = useState("");
@@ -186,7 +187,6 @@ function Chat() {
                 // -------------------------
                 // CREATE CONVERSATION
                 // -------------------------
-
                 if (!existingConversation) {
 
                     const {
@@ -199,11 +199,9 @@ function Chat() {
                         }
                     );
 
-
                     if (createConversationError) {
                         throw createConversationError;
                     }
-
 
                     existingConversation = {
                         id: newConversationId,
@@ -211,14 +209,15 @@ function Chat() {
                     };
                 }
 
-                // -------------------------
-                // SAVE CONVERSATION TO STATE
-                // -------------------------
 
+                // IMPORTANT
                 setConversation(existingConversation);
-                console.log("CONVERSATION:", conversation);
-                console.log("CURRENT USER:", currentUser);
-                console.log("MESSAGE:", message);
+                setConversationId(existingConversation.id);
+
+                console.log(
+                    "CONVERSATION READY:",
+                    existingConversation.id
+                );
 
                 // -------------------------
                 // LOAD MESSAGES
@@ -230,14 +229,14 @@ function Chat() {
                 } = await supabase
                     .from("messages")
                     .select(`
-                        id,
-                        conversation_id,
-                        sender_id,
-                        ciphertext,
-                        nonce,
-                        encryption_version,
-                        created_at
-                    `)
+        id,
+        conversation_id,
+        sender_id,
+        ciphertext,
+        nonce,
+        encryption_version,
+        created_at
+    `)
                     .eq(
                         "conversation_id",
                         existingConversation.id
@@ -316,7 +315,7 @@ function Chat() {
 
         if (
             message.trim() === "" ||
-            !conversation ||
+            !conversationId ||
             !currentUser ||
             sending
         ) {
@@ -337,7 +336,7 @@ function Chat() {
             } = await supabase
                 .from("messages")
                 .insert({
-                    conversation_id: conversation.id,
+                    conversation_id: conversationId,
 
                     sender_id: currentUser.id,
 
